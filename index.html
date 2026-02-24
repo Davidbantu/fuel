@@ -288,9 +288,13 @@
       flex-direction: column;
     }
 
+    .content-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
     .cars-scroll-container {
-      flex: 1;
-      overflow-y: auto;
       position: relative;
       scroll-behavior: smooth;
     }
@@ -310,6 +314,7 @@
       padding: 20px;
       box-shadow: 0 8px 32px rgba(66, 165, 245, 0.15);
       border: 1px solid var(--border);
+      transition: all 0.3s;
     }
 
     .car-header {
@@ -378,25 +383,6 @@
       background: #d32f2f;
     }
 
-    .car-edit-photo {
-      width: 36px;
-      height: 36px;
-      background: var(--primary);
-      border: none;
-      border-radius: 8px;
-      color: #fff;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .car-edit-photo:hover { 
-      background: #3399e8;
-    }
-
     .photo-section {
       width: 100%;
       height: 140px;
@@ -410,6 +396,13 @@
       font-size: 52px;
       border: 1px solid var(--border);
       position: relative;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .photo-section:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(66, 165, 245, 0.3);
     }
 
     .photo-section img {
@@ -620,17 +613,18 @@
       box-shadow: 0 0 15px rgba(66, 165, 245, 0.5);
     }
 
-    .reports-container {
-      display: none;
+    .report-container {
       background: #0a0f1a;
       border-radius: 12px;
       padding: 20px;
-      margin-top: 20px;
       box-shadow: 0 4px 16px rgba(66, 165, 245, 0.1);
       border: 1px solid var(--border);
+      display: none;
     }
 
-    .reports-container.active { display: block; }
+    .report-container.active {
+      display: block;
+    }
 
     .report-header {
       text-align: center;
@@ -677,23 +671,6 @@
       font-size: 13px;
       color: var(--primary);
       font-weight: 700;
-    }
-
-    .close-report-btn {
-      width: 32px;
-      height: 32px;
-      background: var(--del-red);
-      border: none;
-      border-radius: 6px;
-      color: #fff;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-weight: 800;
-    }
-
-    .close-report-btn:hover { 
-      background: #d32f2f;
-      transform: scale(1.1);
     }
 
     .month-selector {
@@ -1026,7 +1003,7 @@
       transform: translateY(-2px);
     }
 
-    /* PHOTO EDITOR STYLES - LANDSCAPE ONLY */
+    /* PHOTO EDITOR STYLES */
     .edit-photo-modal {
       display: none;
       position: fixed;
@@ -1301,6 +1278,12 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .edit-car-photo-preview:hover {
+      border: 2px solid var(--primary);
     }
 
     .edit-car-photo-preview img {
@@ -1397,11 +1380,15 @@
     </div>
 
     <div class="main-content" id="mainContent">
-      <div class="cars-scroll-container" id="carsScrollContainer">
-        <div class="cars-scroll" id="carsScroll"></div>
-      </div>
+      <div class="content-wrapper">
+        <div class="cars-scroll-container" id="carsScrollContainer">
+          <div class="cars-scroll" id="carsScroll"></div>
+        </div>
 
-      <div class="cars-icons-section" id="carsIconsSection"></div>
+        <div class="cars-icons-section" id="carsIconsSection"></div>
+
+        <div class="report-container" id="reportContainer"></div>
+      </div>
     </div>
   </div>
 
@@ -1427,13 +1414,10 @@
 
       <div class="form-group">
         <label class="form-label">Photo</label>
-        <div class="edit-car-photo-preview" id="editCarPhotoPreview">
+        <div class="edit-car-photo-preview" id="editCarPhotoPreview" onclick="triggerEditCarPhotoUpload()">
           <img id="editCarPhotoImg" src="" alt="Car Photo">
         </div>
-        <div>
-          <button class="upload-btn" onclick="triggerEditCarPhotoUpload()"><i class="fas fa-camera"></i> Change Photo</button>
-          <input type="file" id="editCarPhotoInput" accept="image/*" style="display: none;">
-        </div>
+        <input type="file" id="editCarPhotoInput" accept="image/*" style="display: none;">
       </div>
 
       <div class="edit-car-buttons">
@@ -1443,12 +1427,11 @@
     </div>
   </div>
 
-  <!-- PHOTO EDITOR MODAL - LANDSCAPE ONLY -->
+  <!-- PHOTO EDITOR MODAL -->
   <div class="edit-photo-modal" id="editPhotoModal">
     <div class="edit-photo-content">
       <div style="font-weight: 800; color: var(--accent); text-align: center; margin-bottom: 8px;">📸 Photo Editor - Landscape</div>
       
-      <!-- Photo Editor Box -->
       <div class="photo-editor-box" id="photoEditorBox">
         <div class="photo-frame">
           <img id="editPhotoPreview" class="photo-image" src="" alt="Preview" draggable="true">
@@ -1458,7 +1441,6 @@
         </div>
       </div>
 
-      <!-- Zoom Controls -->
       <div class="editor-controls">
         <div class="zoom-controls">
           <button class="zoom-btn" onclick="zoomPhoto(-0.2)">−</button>
@@ -1468,7 +1450,6 @@
         </div>
       </div>
 
-      <!-- Arrow Controls -->
       <div style="text-align: center; font-size: 10px; color: var(--primary); font-weight: 700; margin-bottom: 8px;">MOVE PHOTO</div>
       <div class="arrow-controls">
         <button class="arrow-btn arrow-up" onclick="movePhoto('up')">↑</button>
@@ -1477,7 +1458,6 @@
         <button class="arrow-btn arrow-down" onclick="movePhoto('down')">↓</button>
       </div>
 
-      <!-- Upload & Save -->
       <div class="editor-buttons">
         <button class="upload-btn" onclick="triggerPhotoUpload()"><i class="fas fa-camera"></i> Upload</button>
         <button class="save-btn" onclick="finishEditPhoto()">✓ Save</button>
@@ -1593,8 +1573,8 @@
     let charts = {};
     let editingEntryIndex = null;
     let lastActiveIconCarId = null;
-    let editingCarPhotoData = null;
     let activeReportCarId = null;
+    let editingCarPhotoData = null;
 
     // PHOTO EDITOR VARIABLES
     let photoZoom = 1;
@@ -1610,7 +1590,7 @@
 
     window.addEventListener('load', () => {
       setupUI();
-      loadCars();
+      loadCarsRealtime();
       setTodayDate();
     });
 
@@ -1719,12 +1699,6 @@
         isDragging = false;
         photoBox.classList.remove('dragging');
       });
-
-      // AUTO-SCROLL REPORTS WITH CARS
-      document.getElementById('carsScrollContainer').addEventListener('scroll', () => {
-        updateActiveIcon();
-        syncReportsWithScroll();
-      });
     }
 
     function updatePhotoTransform() {
@@ -1750,6 +1724,10 @@
 
     function triggerPhotoUpload() {
       document.getElementById('editPhotoInput').click();
+    }
+
+    function triggerEditCarPhotoUpload() {
+      document.getElementById('editCarPhotoInput').click();
     }
 
     function finishEditPhoto() {
@@ -1797,37 +1775,45 @@
       document.getElementById('editPhotoModal').classList.remove('active');
     }
 
-    function loadCars() {
+    function loadCarsRealtime() {
       db.ref('cars').on('value', (snapshot) => {
         if (snapshot.exists()) {
-          cars = Object.values(snapshot.val());
+          const data = snapshot.val();
+          cars = Object.entries(data).map(([key, value]) => ({...value, id: key}));
         } else {
           cars = [];
         }
         renderCars();
         renderCarIcons();
+        if (activeReportCarId) {
+          updateReportsRealtime();
+        }
       });
     }
 
-    function updateActiveIcon() {
-      const scroll = document.getElementById('carsScrollContainer');
-      const cards = document.querySelectorAll('.car-card');
-      let closestIndex = 0;
-      let closestDistance = Infinity;
+    function renderCarIcons() {
+      const scroll = document.getElementById('carsIconsSection');
+      let html = '';
 
-      cards.forEach((card, idx) => {
-        const rect = card.getBoundingClientRect();
-        const distance = Math.abs(rect.left - 50);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = idx;
-        }
+      cars.forEach((car) => {
+        const isActive = car.id === lastActiveIconCarId;
+        const sizeClass = isActive ? 'active' : '';
+        
+        html += `
+          <button class="car-icon-btn ${sizeClass}" id="icon-${car.id}" onclick="changeToCarAndShowReport('${car.id}')" title="${car.name}">
+            ${car.photo ? `<img src="${car.photo}" alt="${car.name}">` : '🚗'}
+          </button>
+        `;
       });
 
-      if (closestIndex < cars.length) {
-        lastActiveIconCarId = cars[closestIndex].id;
-        updateIconButtons();
-      }
+      scroll.innerHTML = html;
+    }
+
+    function changeToCarAndShowReport(carId) {
+      lastActiveIconCarId = carId;
+      activeReportCarId = carId;
+      updateIconButtons();
+      updateReportsRealtime();
     }
 
     function updateIconButtons() {
@@ -1840,116 +1826,14 @@
       }
     }
 
-    function syncReportsWithScroll() {
-      if (activeReportCarId) {
-        const activeCard = cars.find(c => c.id === lastActiveIconCarId);
-        if (activeCard && activeCard.id !== activeReportCarId) {
-          showReports(activeCard.id);
-        }
-      }
-    }
-
-    function renderCarIcons() {
-      const scroll = document.getElementById('carsIconsSection');
-      let html = '';
-
-      cars.forEach((car) => {
-        const isActive = car.id === lastActiveIconCarId;
-        const sizeClass = isActive ? 'active' : '';
-        
-        html += `
-          <button class="car-icon-btn ${sizeClass}" id="icon-${car.id}" onclick="scrollToCar('${car.id}')" title="${car.name}">
-            ${car.photo ? `<img src="${car.photo}" alt="${car.name}">` : '🚗'}
-          </button>
-        `;
-      });
-
-      scroll.innerHTML = html;
-    }
-
-    function scrollToCar(carId) {
-      lastActiveIconCarId = carId;
-      const index = cars.findIndex(c => c.id === carId);
-      
-      const scroll = document.getElementById('carsScrollContainer');
-      const cards = scroll.querySelectorAll('.car-card');
-      if (cards[index]) {
-        cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
-      }
-      
-      updateIconButtons();
-            // Auto-show reports for the scrolled car
-      setTimeout(() => {
-        showReports(carId);
-      }, 600);
-    }
-
-    function openEditCarModal(carId) {
-      const car = cars.find(c => c.id === carId);
-      if (!car) return;
-
-      currentCarId = carId;
-      editingCarPhotoData = null;
-
-      document.getElementById('editCarName').value = car.name || '';
-      document.getElementById('editCarNickname').value = car.nickname || '';
-      document.getElementById('editCarYear').value = car.year || '';
-      document.getElementById('editCarPhotoImg').src = car.photo || '';
-      
-      if (!car.photo) {
-        document.getElementById('editCarPhotoImg').style.display = 'none';
-        document.getElementById('editCarPhotoPreview').innerHTML = '<span style="font-size: 60px;">🚗</span>';
-      } else {
-        document.getElementById('editCarPhotoImg').style.display = 'block';
-      }
-
-      document.getElementById('editCarModal').classList.add('active');
-    }
-
-    function triggerEditCarPhotoUpload() {
-      document.getElementById('editCarPhotoInput').click();
-    }
-
-    function saveCarEdit() {
-      const name = document.getElementById('editCarName').value.trim();
-      const nickname = document.getElementById('editCarNickname').value.trim();
-      const year = document.getElementById('editCarYear').value;
-
-      if (!name || !nickname || !year) {
-        showToast('❌ Fill all fields');
-        return;
-      }
-
-      const car = cars.find(c => c.id === currentCarId);
-      const updateData = {
-        name: name,
-        nickname: nickname,
-        year: parseInt(year)
-      };
-
-      if (editingCarPhotoData) {
-        updateData.photo = editingCarPhotoData;
-      }
-
-      db.ref('cars/' + currentCarId).update(updateData).then(() => {
-        closeEditCarModal();
-        showSuccess('✅ Car updated!');
-      });
-    }
-
-    function closeEditCarModal() {
-      document.getElementById('editCarModal').classList.remove('active');
-      editingCarPhotoData = null;
-    }
-
     function renderCars() {
       const scroll = document.getElementById('carsScroll');
       scroll.innerHTML = '';
 
       cars.forEach(car => {
-        const totalSpent = car.readings ? car.readings.reduce((s, r) => s + (r.price || 0), 0) : 0;
-        const totalLiters = car.readings ? car.readings.reduce((s, r) => s + (r.liters || 0), 0) : 0;
-        const totalFines = car.fines ? car.fines.reduce((s, f) => s + (f.amount || 0), 0) : 0;
+        const totalSpent = car.readings ? Object.values(car.readings).reduce((s, r) => s + (r.price || 0), 0) : 0;
+        const totalLiters = car.readings ? Object.values(car.readings).reduce((s, r) => s + (r.liters || 0), 0) : 0;
+        const totalFines = car.fines ? Object.values(car.fines).reduce((s, f) => s + (f.amount || 0), 0) : 0;
 
         const html = `
           <div class="car-card">
@@ -1960,21 +1844,20 @@
               </div>
               <div class="car-actions">
                 <button class="car-edit" onclick="openEditCarModal('${car.id}')" title="Edit Car"><i class="fas fa-pen"></i></button>
-                <button class="car-edit-photo" onclick="openEditPhotoModal('${car.id}')" title="Edit Photo"><i class="fas fa-image"></i></button>
                 <button class="car-delete" onclick="deleteCar('${car.id}')" title="Delete Car">×</button>
               </div>
             </div>
 
-            <div class="photo-section">
+            <div class="photo-section" onclick="openEditPhotoModal('${car.id}')">
               ${car.photo ? `<img src="${car.photo}">` : '🚗'}
             </div>
 
             <div class="car-stats">
               <div class="stat">
                 <div class="stat-label">📍 Entries</div>
-                <div class="stat-value">${car.readings ? car.readings.length : 0}</div>
+                <div class="stat-value">${car.readings ? Object.keys(car.readings).length : 0}</div>
               </div>
-              <div class="stat">
+                            <div class="stat">
                 <div class="stat-label">⛽ Liters</div>
                 <div class="stat-value">${totalLiters.toFixed(1)}L</div>
               </div>
@@ -2014,8 +1897,61 @@
 
         scroll.innerHTML += html;
       });
+    }
 
-      updateActiveIcon();
+    function openEditCarModal(carId) {
+      const car = cars.find(c => c.id === carId);
+      if (!car) return;
+
+      currentCarId = carId;
+      editingCarPhotoData = null;
+
+      document.getElementById('editCarName').value = car.name || '';
+      document.getElementById('editCarNickname').value = car.nickname || '';
+      document.getElementById('editCarYear').value = car.year || '';
+      document.getElementById('editCarPhotoImg').src = car.photo || '';
+      
+      if (!car.photo) {
+        document.getElementById('editCarPhotoImg').style.display = 'none';
+        document.getElementById('editCarPhotoPreview').innerHTML = '<span style="font-size: 60px;">🚗</span>';
+      } else {
+        document.getElementById('editCarPhotoImg').style.display = 'block';
+      }
+
+      document.getElementById('editCarModal').classList.add('active');
+    }
+
+    function saveCarEdit() {
+      const name = document.getElementById('editCarName').value.trim();
+      const nickname = document.getElementById('editCarNickname').value.trim();
+      const year = document.getElementById('editCarYear').value;
+
+      if (!name || !nickname || !year) {
+        showToast('❌ Fill all fields');
+        return;
+      }
+
+      const updateData = {
+        name: name,
+        nickname: nickname,
+        year: parseInt(year)
+      };
+
+      if (editingCarPhotoData) {
+        updateData.photo = editingCarPhotoData;
+      }
+
+      db.ref('cars/' + currentCarId).update(updateData).then(() => {
+        closeEditCarModal();
+        showSuccess('✅ Car updated!');
+      }).catch(() => {
+        showToast('❌ Error saving');
+      });
+    }
+
+    function closeEditCarModal() {
+      document.getElementById('editCarModal').classList.remove('active');
+      editingCarPhotoData = null;
     }
 
     function openEditPhotoModal(carId) {
@@ -2127,7 +2063,6 @@
         return;
       }
 
-      const car = cars.find(c => c.id === carId);
       const liters = (selectedPrice / 1.72).toFixed(2);
       
       const reading = {
@@ -2136,10 +2071,7 @@
         liters: parseFloat(liters)
       };
 
-      if (!car.readings) car.readings = [];
-      car.readings.push(reading);
-
-      db.ref('cars/' + carId).update({ readings: car.readings }).then(() => {
+      db.ref('cars/' + carId + '/readings').push(reading).then(() => {
         showSuccess('✅ Fuel added!');
         selectedPrice = null;
         selectedDate = null;
@@ -2147,6 +2079,8 @@
         document.getElementById(`dateBox-${carId}`).classList.remove('selected');
         document.getElementById(`priceBox-${carId}`).querySelector('.input-box-value').textContent = 'Select';
         document.getElementById(`dateBox-${carId}`).querySelector('.input-box-value').textContent = 'Select';
+      }).catch(() => {
+        showToast('❌ Error adding fuel');
       });
     }
 
@@ -2167,52 +2101,51 @@
         return;
       }
 
-      const car = cars.find(c => c.id === currentCarId);
       const fine = {
         date: date,
         amount: amt
       };
 
-      if (!car.fines) car.fines = [];
-      car.fines.push(fine);
-
-      db.ref('cars/' + currentCarId).update({ fines: car.fines }).then(() => {
+      db.ref('cars/' + currentCarId + '/fines').push(fine).then(() => {
         showSuccess('⭐ Fine added!');
         closeModal('fineModal');
+      }).catch(() => {
+        showToast('❌ Error adding fine');
       });
     }
 
     function showReportsForCard(carId) {
       activeReportCarId = carId;
-      showReports(carId);
+      updateReportsRealtime();
+      
+      setTimeout(() => {
+        document.getElementById('reportContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     }
 
-    function showReports(carId) {
-      activeReportCarId = carId;
-      currentCarId = carId;
+    function updateReportsRealtime() {
+      const carId = activeReportCarId;
       const car = cars.find(c => c.id === carId);
       if (!car) return;
 
-      const monthReadings = car.readings ? car.readings.filter(r => {
+      const readings = car.readings ? Object.values(car.readings) : [];
+      const fines = car.fines ? Object.values(car.fines) : [];
+
+      const monthReadings = readings.filter(r => {
         const d = new Date(r.date);
         return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-      }) : [];
+      });
 
-      const monthFines = car.fines ? car.fines.filter(f => {
+      const monthFines = fines.filter(f => {
         const d = new Date(f.date);
         return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-      }) : [];
+      });
 
       const totalSpent = monthReadings.reduce((s, r) => s + (r.price || 0), 0);
       const totalLiters = monthReadings.reduce((s, r) => s + (r.liters || 0), 0);
       const totalFines = monthFines.reduce((s, f) => s + (f.amount || 0), 0);
 
       const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-      // Create report HTML
-      const reportDiv = document.createElement('div');
-      reportDiv.style.cssText = 'background: #0a0f1a; border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 16px rgba(66, 165, 245, 0.1); border: 1px solid #212a40; animation: slideUp 0.3s ease;';
-      reportDiv.id = 'reportsContainer_' + carId;
 
       let html = `
         <div class="report-header">
@@ -2223,7 +2156,6 @@
             <div class="report-car-name">${car.name}</div>
             <div class="report-period">${monthNames[currentMonth]} ${currentYear}</div>
           </div>
-          <button class="close-report-btn" onclick="closeReports()">×</button>
         </div>
 
         <div class="month-selector">
@@ -2262,7 +2194,7 @@
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody id="reportTableBody_${carId}">
+            <tbody id="reportTableBody">
             </tbody>
           </table>
         </div>
@@ -2270,35 +2202,30 @@
         <div class="chart-box">
           <div class="chart-title">💰 Cost per Car - ${monthNames[currentMonth]} (${currentYear})</div>
           <div class="chart-wrapper">
-            <canvas id="monthlyCostChart_${carId}"></canvas>
+            <canvas id="monthlyCostChart"></canvas>
           </div>
         </div>
 
         <div class="chart-box">
           <div class="chart-title">📈 Monthly Spending - ${car.name} (${currentYear})</div>
           <div class="chart-wrapper">
-            <canvas id="yearlyLitersChart_${carId}"></canvas>
+            <canvas id="yearlyLitersChart"></canvas>
           </div>
         </div>
       `;
 
-      reportDiv.innerHTML = html;
-
-      // Remove old reports
-      const oldReports = document.querySelectorAll('[id^="reportsContainer_"]');
-      oldReports.forEach(r => r.remove());
-
-      // Add new report
-      document.getElementById('mainContent').appendChild(reportDiv);
+      const reportContainer = document.getElementById('reportContainer');
+      reportContainer.innerHTML = html;
+      reportContainer.classList.add('active');
 
       // Build table
       const allEntries = [
-        ...monthReadings.map((r, idx) => ({ ...r, type: 'fuel', index: idx })),
-        ...monthFines.map((f, idx) => ({ ...f, type: 'fine', index: idx }))
+        ...monthReadings.map((r) => ({ ...r, type: 'fuel' })),
+        ...monthFines.map((f) => ({ ...f, type: 'fine' }))
       ].sort((a, b) => new Date(b.date) - new Date(a.date));
 
       let tableHtml = '';
-      allEntries.forEach((e, displayIdx) => {
+      allEntries.forEach((e) => {
         const d = new Date(e.date);
         const day = String(d.getDate()).padStart(2, '0');
         const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()];
@@ -2310,7 +2237,7 @@
             <td>€${e.price.toFixed(0)}</td>
             <td>⛽ Fuel</td>
             <td>${e.liters.toFixed(2)}L</td>
-            <td><div class="table-actions"><button class="table-action-btn edit-btn" onclick="openEditEntryModal(${displayIdx}, 'fuel')">✏️</button><button class="table-action-btn delete-btn" onclick="deleteTableEntry(${displayIdx}, 'fuel')">×</button></div></td>
+            <td><div class="table-actions"><button class="table-action-btn delete-btn" onclick="deleteTableEntry('${carId}', '${e.date}', ${e.price}, 'fuel')">×</button></div></td>
           </tr>`;
         } else {
           tableHtml += `<tr>
@@ -2318,108 +2245,48 @@
             <td>€${e.amount.toFixed(0)}</td>
             <td>⭐ Fine</td>
             <td>-</td>
-            <td><div class="table-actions"><button class="table-action-btn edit-btn" onclick="openEditEntryModal(${displayIdx}, 'fine')">✏️</button><button class="table-action-btn delete-btn" onclick="deleteTableEntry(${displayIdx}, 'fine')">×</button></div></td>
+            <td><div class="table-actions"><button class="table-action-btn delete-btn" onclick="deleteTableEntry('${carId}', '${e.date}', ${e.amount}, 'fine')">×</button></div></td>
           </tr>`;
         }
       });
 
-      document.getElementById('reportTableBody_' + carId).innerHTML = tableHtml;
-      window.currentReportEntries = allEntries;
+      document.getElementById('reportTableBody').innerHTML = tableHtml;
 
-      // Scroll to reports
       setTimeout(() => {
-        reportDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        createMonthlyCostChart(carId);
-        createYearlyMoneyChart(carId, car);
+        createMonthlyCostChart();
+        createYearlyMoneyChart(car);
       }, 100);
     }
 
-    function openEditEntryModal(displayIdx, type) {
-      const entry = window.currentReportEntries[displayIdx];
-      if (!entry) return;
-
-      window.editingEntryIndex = displayIdx;
-      window.editingEntryType = type;
-
-      document.getElementById('editEntryDate').value = entry.date;
-      document.getElementById('editEntryPrice').value = type === 'fuel' ? entry.price : entry.amount;
-      document.getElementById('editEntryModal').classList.add('active');
-    }
-
-    function saveEditEntry() {
-      const car = cars.find(c => c.id === currentCarId);
-      if (!car) return;
-
-      const newDate = document.getElementById('editEntryDate').value;
-      const newAmount = parseFloat(document.getElementById('editEntryPrice').value);
-
-      if (!newDate || isNaN(newAmount) || newAmount <= 0) {
-        showToast('❌ Invalid entry');
-        return;
-      }
-
-      const entry = window.currentReportEntries[window.editingEntryIndex];
-      
-      if (window.editingEntryType === 'fuel') {
-        const readingIndex = car.readings.findIndex(r => r.date === entry.date && r.price === entry.price);
-        if (readingIndex !== -1) {
-          car.readings[readingIndex].date = newDate;
-          car.readings[readingIndex].price = newAmount;
-          car.readings[readingIndex].liters = (newAmount / 1.72).toFixed(2);
-        }
-      } else {
-        const fineIndex = car.fines.findIndex(f => f.date === entry.date && f.amount === entry.amount);
-        if (fineIndex !== -1) {
-          car.fines[fineIndex].date = newDate;
-          car.fines[fineIndex].amount = newAmount;
-        }
-      }
-
-      db.ref('cars/' + currentCarId).update({
-        readings: car.readings,
-        fines: car.fines
-      }).then(() => {
-        closeEditEntryModal();
-        showSuccess('✅ Entry updated!');
-        setTimeout(() => {
-          showReports(currentCarId);
-        }, 1500);
-      });
-    }
-
-    function closeEditEntryModal() {
-      document.getElementById('editEntryModal').classList.remove('active');
-    }
-
-    function deleteTableEntry(displayIdx, type) {
+    function deleteTableEntry(carId, entryDate, amount, type) {
       if (!confirm('Delete this entry?')) return;
 
-      const car = cars.find(c => c.id === currentCarId);
+      const car = cars.find(c => c.id === carId);
       if (!car) return;
 
-      const entry = window.currentReportEntries[displayIdx];
-
       if (type === 'fuel') {
-        car.readings = car.readings.filter(r => !(r.date === entry.date && r.price === entry.price));
+        const readings = car.readings || {};
+        const key = Object.keys(readings).find(k => readings[k].date === entryDate && readings[k].price === amount);
+        if (key) {
+          db.ref('cars/' + carId + '/readings/' + key).remove().then(() => {
+            showSuccess('✅ Entry deleted!');
+          });
+        }
       } else {
-        car.fines = car.fines.filter(f => !(f.date === entry.date && f.amount === entry.amount));
+        const fines = car.fines || {};
+        const key = Object.keys(fines).find(k => fines[k].date === entryDate && fines[k].amount === amount);
+        if (key) {
+          db.ref('cars/' + carId + '/fines/' + key).remove().then(() => {
+            showSuccess('✅ Entry deleted!');
+          });
+        }
       }
-
-      db.ref('cars/' + currentCarId).update({
-        readings: car.readings,
-        fines: car.fines
-      }).then(() => {
-        showSuccess('✅ Entry deleted!');
-        setTimeout(() => {
-          showReports(currentCarId);
-        }, 1500);
-      });
     }
 
-    function createMonthlyCostChart(carId) {
+    function createMonthlyCostChart() {
       const labels = cars.map(c => c.name);
       const data = cars.map(c => {
-        const readings = c.readings || [];
+        const readings = c.readings ? Object.values(c.readings) : [];
         const monthReadings = readings.filter(r => {
           const d = new Date(r.date);
           return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
@@ -2427,11 +2294,11 @@
         return monthReadings.reduce((s, r) => s + (r.price || 0), 0);
       });
 
-      const ctx = document.getElementById('monthlyCostChart_' + carId);
-      if (ctx && charts['monthlyCost_' + carId]) charts['monthlyCost_' + carId].destroy();
+      const ctx = document.getElementById('monthlyCostChart');
+      if (ctx && charts.monthlyCost) charts.monthlyCost.destroy();
       
       if (ctx) {
-        charts['monthlyCost_' + carId] = new Chart(ctx.getContext('2d'), {
+        charts.monthlyCost = new Chart(ctx.getContext('2d'), {
           type: 'bar',
           data: {
             labels: labels,
@@ -2456,9 +2323,9 @@
       }
     }
 
-    function createYearlyMoneyChart(carId, car) {
+    function createYearlyMoneyChart(car) {
       const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      const readings = car.readings || [];
+      const readings = car.readings ? Object.values(car.readings) : [];
       const data = [];
 
       months.forEach((_, idx) => {
@@ -2470,11 +2337,11 @@
         data.push(monthTotal);
       });
 
-      const ctx = document.getElementById('yearlyLitersChart_' + carId);
-      if (ctx && charts['yearlyMoney_' + carId]) charts['yearlyMoney_' + carId].destroy();
+      const ctx = document.getElementById('yearlyLitersChart');
+      if (ctx && charts.yearlyMoney) charts.yearlyMoney.destroy();
       
       if (ctx) {
-        charts['yearlyMoney_' + carId] = new Chart(ctx.getContext('2d'), {
+        charts.yearlyMoney = new Chart(ctx.getContext('2d'), {
           type: 'line',
           data: {
             labels: months,
@@ -2514,14 +2381,14 @@
         currentMonth = 0;
         currentYear++;
       }
-      showReports(currentCarId);
+      if (activeReportCarId) {
+        updateReportsRealtime();
+      }
     }
 
     function closeReports() {
-      const reportDiv = document.getElementById('reportsContainer_' + activeReportCarId);
-      if (reportDiv) {
-        reportDiv.remove();
-      }
+      const reportContainer = document.getElementById('reportContainer');
+      reportContainer.classList.remove('active');
       activeReportCarId = null;
     }
 
@@ -2536,16 +2403,15 @@
       }
 
       const newCar = {
-        id: 'car' + Date.now(),
         name: name,
         nickname: nickname,
         year: parseInt(year),
         photo: window.photoData || null,
-        readings: [],
-        fines: []
+        readings: {},
+        fines: {}
       };
 
-      db.ref('cars/' + newCar.id).set(newCar).then(() => {
+      db.ref('cars').push(newCar).then(() => {
         document.getElementById('newCarName').value = '';
         document.getElementById('newCarNickname').value = '';
         document.getElementById('newCarYear').value = '';
@@ -2555,6 +2421,8 @@
         document.getElementById('sidebar').classList.remove('active');
         document.getElementById('sidebarOverlay').classList.remove('active');
         showToast(`✅ ${name} added!`);
+      }).catch(() => {
+        showToast('❌ Error adding car');
       });
     }
 
@@ -2562,6 +2430,12 @@
       if (confirm('Delete car?')) {
         db.ref('cars/' + carId).remove().then(() => {
           showToast('✅ Deleted');
+          if (activeReportCarId === carId) {
+            activeReportCarId = null;
+            document.getElementById('reportContainer').classList.remove('active');
+          }
+        }).catch(() => {
+          showToast('❌ Error deleting');
         });
       }
     }
@@ -2593,3 +2467,4 @@
   </script>
 </body>
 </html>
+              
