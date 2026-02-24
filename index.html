@@ -1,0 +1,2595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TANDOORI VILLA - Fuel Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    :root{
+      --main-bg: linear-gradient(to bottom right, #0d47a1, #000000);
+      --card-bg: #181c24;
+      --primary: #42a5f5;
+      --accent: #bbdefb;
+      --accent2: #263859;
+      --border: #212a40;
+      --note: #ffc107;
+      --del-red: #e53935;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--main-bg);
+      background-attachment: fixed;
+      background-size: cover;
+      font-family: "Poppins", sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--main-bg);
+      background-attachment: fixed;
+    }
+
+    .header {
+      background: #0f151b;
+      padding: 12px 20px;
+      display: flex;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(66, 165, 245, 0.2);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .hamburger {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .hamburger:hover { 
+      transform: scale(1.05);
+      background: #3399e8;
+    }
+
+    .hamburger span {
+      width: 16px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    .header-content {
+      flex: 1;
+      text-align: center;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sidebar {
+      position: fixed;
+      left: -100%;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      background: var(--card-bg);
+      padding: 20px;
+      transition: left 0.4s;
+      z-index: 1000;
+      overflow-y: auto;
+      box-shadow: 2px 0 8px rgba(66, 165, 245, 0.2);
+    }
+
+    .sidebar.active { left: 0; }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .sidebar-close {
+      width: 40px;
+      height: 40px;
+      background: var(--del-red);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 800;
+      transition: all 0.3s;
+    }
+
+    .sidebar-close:hover { 
+      transform: rotate(90deg);
+      background: #d32f2f;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      z-index: 999;
+    }
+
+    .sidebar-overlay.active { display: block; }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #0f151b;
+    }
+
+    .form-input::placeholder {
+      color: rgba(187, 222, 251, 0.4);
+    }
+
+    .file-input-wrapper {
+      border: 2px dashed var(--primary);
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      background: #0b1220;
+      transition: all 0.3s;
+    }
+
+    .file-input-wrapper:hover { 
+      background: #1a2535;
+      border-color: #3399e8;
+    }
+
+    .file-input-wrapper input { display: none; }
+    .file-input-wrapper.has-photo {
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: default;
+    }
+
+    .photo-preview-upload {
+      width: 100%;
+      height: 160px;
+      background: #0b1220;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-preview-upload img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .clear-photo-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--del-red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      margin-bottom: 12px;
+      transition: all 0.3s;
+    }
+
+    .clear-photo-btn:hover { 
+      background: #d32f2f;
+      transform: translateY(-2px);
+    }
+
+    .add-car-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    .add-car-btn:hover { 
+      background: #3399e8;
+      transform: translateY(-2px);
+    }
+
+    .main-content {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cars-scroll-container {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+
+    .cars-scroll {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .car-card {
+      flex: 0 0 100%;
+      background: linear-gradient(135deg, #0b1220 0%, #181c24 100%);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(66, 165, 245, 0.15);
+      border: 1px solid var(--border);
+    }
+
+    .car-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .car-info h3 {
+      font-size: 18px;
+      margin-bottom: 4px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .car-info p {
+      font-size: 12px;
+      color: rgba(187, 222, 251, 0.7);
+      font-weight: 600;
+    }
+
+    .car-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .car-edit {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-edit:hover { 
+      background: #3399e8;
+    }
+
+    .car-delete {
+      width: 36px;
+      height: 36px;
+      background: var(--del-red);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-delete:hover { 
+      transform: scale(1.1);
+      background: #d32f2f;
+    }
+
+    .car-edit-photo {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-edit-photo:hover { 
+      background: #3399e8;
+    }
+
+    .photo-section {
+      width: 100%;
+      height: 140px;
+      background: #0b1220;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+      font-size: 52px;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .photo-section img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .car-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: linear-gradient(135deg, rgba(66, 165, 245, 0.15) 0%, rgba(66, 165, 245, 0.05) 100%);
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+      border-left: 4px solid var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: rgba(187, 222, 251, 0.7);
+      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: #81d4fa;
+    }
+
+    .input-section {
+      background: linear-gradient(135deg, rgba(66, 165, 245, 0.1) 0%, rgba(66, 165, 245, 0.05) 100%);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .input-section-title {
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .input-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+
+    .input-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .input-box:hover { 
+      border-color: var(--primary);
+      background: #1a2535;
+    }
+
+    .input-box.selected {
+      background: linear-gradient(135deg, var(--primary) 0%, #3399e8 100%);
+      border-color: #3399e8;
+    }
+
+    .input-box-label {
+      font-size: 10px;
+      color: rgba(187, 222, 251, 0.7);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .input-box.selected .input-box-label { 
+      color: #fff;
+    }
+
+    .input-box-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .add-fuel-section {
+      margin-top: 12px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      font-size: 13px;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .btn-submit:hover:not(:disabled) { 
+      transform: translateY(-2px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      font-size: 12px;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .btn-fine {
+      background: var(--note);
+      color: #000;
+    }
+
+    .btn-fine:hover { 
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    .btn-report {
+      background: var(--primary);
+    }
+
+    .btn-report:hover { 
+      background: #3399e8;
+      transform: translateY(-2px);
+    }
+
+    .cars-icons-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 0;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .car-icon-btn {
+      width: 40px;
+      height: 40px;
+      background: #181c24;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .car-icon-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .car-icon-btn:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(66, 165, 245, 0.3);
+    }
+
+    .car-icon-btn.active {
+      width: 65px;
+      height: 65px;
+      border-color: var(--primary);
+      background: rgba(66, 165, 245, 0.2);
+      box-shadow: 0 0 15px rgba(66, 165, 245, 0.5);
+    }
+
+    .reports-container {
+      display: none;
+      background: #0a0f1a;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 4px 16px rgba(66, 165, 245, 0.1);
+      border: 1px solid var(--border);
+    }
+
+    .reports-container.active { display: block; }
+
+    .report-header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .report-car-photo {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      background: #0b1220;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      border: 2px solid var(--primary);
+      overflow: hidden;
+    }
+
+    .report-car-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .report-header-info {
+      flex: 1;
+      text-align: left;
+    }
+
+    .report-car-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .report-period {
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .close-report-btn {
+      width: 32px;
+      height: 32px;
+      background: var(--del-red);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 800;
+    }
+
+    .close-report-btn:hover { 
+      background: #d32f2f;
+      transform: scale(1.1);
+    }
+
+    .month-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-btn {
+      padding: 8px 12px;
+      background: var(--primary);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+
+    .month-btn:hover { 
+      background: #3399e8;
+      transform: translateY(-2px);
+    }
+
+    .month-display {
+      font-weight: 800;
+      font-size: 13px;
+      min-width: 140px;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .stats-box {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-report {
+      background: linear-gradient(135deg, rgba(66, 165, 245, 0.15) 0%, rgba(66, 165, 245, 0.05) 100%);
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-report-label {
+      font-size: 11px;
+      color: rgba(187, 222, 251, 0.7);
+      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat-report-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #81d4fa;
+    }
+
+    .chart-box {
+      background: #0b1220;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+
+    .table-box {
+      background: #0b1220;
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      min-width: 500px;
+    }
+
+    .data-table th {
+      padding: 12px;
+      text-align: left;
+      color: #fff;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #181c24;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .data-table tbody tr {
+      transition: all 0.3s;
+      background: #0a0f1a;
+    }
+
+    .data-table tbody tr:hover {
+      background: #181c24;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .table-action-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+      color: #fff;
+      padding: 0;
+    }
+
+    .edit-btn {
+      background: var(--primary);
+    }
+
+    .edit-btn:hover { 
+      background: #3399e8;
+    }
+
+    .delete-btn {
+      background: var(--del-red);
+    }
+
+    .delete-btn:hover { 
+      background: #d32f2f;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 28, 0.9);
+      z-index: 2000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: 16px 16px 0 0;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 80vh;
+      overflow-y: auto;
+      border-top: 3px solid var(--primary);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      text-align: center;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .amount-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .amount-btn {
+      padding: 12px;
+      background: #181c24;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    .amount-btn:hover { 
+      border-color: var(--primary);
+      background: #263859;
+    }
+
+    .amount-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, #3399e8 100%);
+      border-color: #3399e8;
+      color: #fff;
+    }
+
+    .amount-btn.other { grid-column: 1 / -1; }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .modal-btn:hover { 
+      background: #3399e8;
+      transform: translateY(-2px);
+    }
+
+    .modal-cancel {
+      background: var(--accent2);
+      color: var(--accent);
+    }
+
+    .modal-cancel:hover { 
+      background: #354c6f;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px;
+      border-radius: 8px;
+      z-index: 1200;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .custom-input {
+      width: 100%;
+      padding: 12px;
+      background: #181c24;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 14px;
+      margin-bottom: 12px;
+      font-family: 'Poppins', sans-serif;
+      transition: all 0.3s;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #1f2935;
+    }
+
+    .success-modal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .success-icon {
+      font-size: 48px;
+      color: #4caf50;
+      animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .success-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      margin-top: 12px;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .success-btn:hover { 
+      background: #3399e8;
+      transform: translateY(-2px);
+    }
+
+    /* PHOTO EDITOR STYLES - LANDSCAPE ONLY */
+    .edit-photo-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 28, 0.95);
+      z-index: 2100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-photo-modal.active { display: flex; }
+
+    .edit-photo-content {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      width: 95%;
+      max-width: 460px;
+      border: 2px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .photo-editor-box {
+      width: 100%;
+      height: 200px;
+      background: #0b1220;
+      border-radius: 10px;
+      border: 2px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    .photo-editor-box.dragging {
+      cursor: grabbing;
+    }
+
+    .photo-frame {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+    }
+
+    .landscape-overlay {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 3px dashed var(--primary);
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 3px var(--card-bg), inset 0 0 0 6px var(--primary);
+    }
+
+    .overlay-label {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .editor-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .zoom-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+
+    .zoom-btn:hover {
+      background: #3399e8;
+    }
+
+    .zoom-slider {
+      flex: 1;
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .zoom-display {
+      font-size: 10px;
+      color: var(--primary);
+      font-weight: 700;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .arrow-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      gap: 6px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .arrow-btn {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 700;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow-btn:hover {
+      background: #3399e8;
+    }
+
+    .arrow-btn:active {
+      transform: scale(0.95);
+    }
+
+    .arrow-up { grid-column: 2; grid-row: 1; }
+    .arrow-left { grid-column: 1; grid-row: 2; }
+    .arrow-right { grid-column: 3; grid-row: 2; }
+    .arrow-down { grid-column: 2; grid-row: 3; }
+
+    .editor-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .upload-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .upload-btn:hover {
+      background: #3399e8;
+    }
+
+    .save-btn {
+      flex: 1;
+      padding: 10px;
+      background: #4caf50;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .save-btn:hover {
+      background: #388e3c;
+    }
+
+    .cancel-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--accent2);
+      color: var(--accent);
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .cancel-btn:hover {
+      background: #354c6f;
+    }
+
+    .edit-entry-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 28, 0.9);
+      z-index: 2100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .edit-entry-modal.active { display: flex; }
+
+    .edit-entry-content {
+      background: var(--card-bg);
+      border-radius: 16px 16px 0 0;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      border-top: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .edit-car-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 28, 0.9);
+      z-index: 2100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .edit-car-modal.active { display: flex; }
+
+    .edit-car-content {
+      background: var(--card-bg);
+      border-radius: 16px 16px 0 0;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top: 3px solid var(--primary);
+    }
+
+    .edit-car-photo-preview {
+      width: 100%;
+      height: 120px;
+      background: #0b1220;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .edit-car-photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .edit-car-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .edit-car-save {
+      flex: 1;
+      padding: 12px;
+      background: #4caf50;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .edit-car-save:hover {
+      background: #388e3c;
+    }
+
+    .edit-car-cancel {
+      flex: 1;
+      padding: 12px;
+      background: var(--accent2);
+      color: var(--accent);
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .edit-car-cancel:hover {
+      background: #354c6f;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">➕ Add Car</div>
+      <button class="sidebar-close" id="sidebarClose">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Car Name *</label>
+      <input type="text" class="form-input" id="newCarName" placeholder="Toyota Yaris">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nickname</label>
+      <input type="text" class="form-input" id="newCarNickname" placeholder="Daily Driver">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Year *</label>
+      <input type="number" class="form-input" id="newCarYear" placeholder="2024">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Photo</label>
+      <div class="file-input-wrapper" id="fileWrapper">
+        <input type="file" id="newCarPhoto" accept="image/*">
+        <div id="fileInputLabel">📷 Upload Photo</div>
+      </div>
+      <div id="photoPreviewContainer" style="display: none;">
+        <div class="photo-preview-upload">
+          <img id="photoPreviewImg" src="" alt="Preview">
+        </div>
+        <button class="clear-photo-btn" onclick="clearPhoto()">Clear Photo</button>
+      </div>
+    </div>
+    <button class="add-car-btn" onclick="addNewCar()">✓ Add Car</button>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <button class="hamburger" id="hamburgerBtn">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="header-content">
+        <div class="header-title">TANDOORI VILLA</div>
+        <div class="header-subtitle">⛽ FUEL TRACKER</div>
+      </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+      <div class="cars-scroll-container" id="carsScrollContainer">
+        <div class="cars-scroll" id="carsScroll"></div>
+      </div>
+
+      <div class="cars-icons-section" id="carsIconsSection"></div>
+    </div>
+  </div>
+
+  <!-- Edit Car Modal -->
+  <div class="edit-car-modal" id="editCarModal">
+    <div class="edit-car-content">
+      <div class="modal-title">✏️ Edit Car</div>
+      
+      <div class="form-group">
+        <label class="form-label">Car Name</label>
+        <input type="text" class="custom-input" id="editCarName" placeholder="Car name">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nickname</label>
+        <input type="text" class="custom-input" id="editCarNickname" placeholder="Nickname">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Year</label>
+        <input type="number" class="custom-input" id="editCarYear" placeholder="Year">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Photo</label>
+        <div class="edit-car-photo-preview" id="editCarPhotoPreview">
+          <img id="editCarPhotoImg" src="" alt="Car Photo">
+        </div>
+        <div>
+          <button class="upload-btn" onclick="triggerEditCarPhotoUpload()"><i class="fas fa-camera"></i> Change Photo</button>
+          <input type="file" id="editCarPhotoInput" accept="image/*" style="display: none;">
+        </div>
+      </div>
+
+      <div class="edit-car-buttons">
+        <button class="edit-car-save" onclick="saveCarEdit()">✓ Save Changes</button>
+        <button class="edit-car-cancel" onclick="closeEditCarModal()">✕ Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO EDITOR MODAL - LANDSCAPE ONLY -->
+  <div class="edit-photo-modal" id="editPhotoModal">
+    <div class="edit-photo-content">
+      <div style="font-weight: 800; color: var(--accent); text-align: center; margin-bottom: 8px;">📸 Photo Editor - Landscape</div>
+      
+      <!-- Photo Editor Box -->
+      <div class="photo-editor-box" id="photoEditorBox">
+        <div class="photo-frame">
+          <img id="editPhotoPreview" class="photo-image" src="" alt="Preview" draggable="true">
+        </div>
+        <div class="landscape-overlay">
+          <div class="overlay-label">LANDSCAPE PREVIEW</div>
+        </div>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="editor-controls">
+        <div class="zoom-controls">
+          <button class="zoom-btn" onclick="zoomPhoto(-0.2)">−</button>
+          <input type="range" id="zoomSlider" class="zoom-slider" min="0.5" max="3" step="0.1" value="1">
+          <button class="zoom-btn" onclick="zoomPhoto(0.2)">+</button>
+          <span class="zoom-display" id="zoomDisplay">100%</span>
+        </div>
+      </div>
+
+      <!-- Arrow Controls -->
+      <div style="text-align: center; font-size: 10px; color: var(--primary); font-weight: 700; margin-bottom: 8px;">MOVE PHOTO</div>
+      <div class="arrow-controls">
+        <button class="arrow-btn arrow-up" onclick="movePhoto('up')">↑</button>
+        <button class="arrow-btn arrow-left" onclick="movePhoto('left')">←</button>
+        <button class="arrow-btn arrow-right" onclick="movePhoto('right')">→</button>
+        <button class="arrow-btn arrow-down" onclick="movePhoto('down')">↓</button>
+      </div>
+
+      <!-- Upload & Save -->
+      <div class="editor-buttons">
+        <button class="upload-btn" onclick="triggerPhotoUpload()"><i class="fas fa-camera"></i> Upload</button>
+        <button class="save-btn" onclick="finishEditPhoto()">✓ Save</button>
+        <button class="cancel-btn" onclick="closeEditPhotoModal()">✕ Cancel</button>
+      </div>
+
+      <input type="file" id="editPhotoInput" accept="image/*" style="display: none;">
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div class="edit-entry-modal" id="editEntryModal">
+    <div class="edit-entry-content">
+      <div class="modal-title">Edit Entry</div>
+      <div>
+        <label class="form-label">Date</label>
+        <input type="date" class="custom-input" id="editEntryDate">
+      </div>
+      <div>
+        <label class="form-label">Price (€)</label>
+        <input type="number" class="custom-input" id="editEntryPrice" step="0.01">
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn" onclick="saveEditEntry()">Save</button>
+        <button class="modal-btn modal-cancel" onclick="closeEditEntryModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fine Modal -->
+  <div class="modal" id="fineModal">
+    <div class="modal-content">
+      <div class="modal-title">⭐ Add Fine</div>
+      <div>
+        <label class="form-label">Date</label>
+        <input type="date" class="custom-input" id="fineDate">
+      </div>
+      <div>
+        <label class="form-label">Amount (€)</label>
+        <input type="number" class="custom-input" id="fineAmount" placeholder="Enter amount">
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn" onclick="submitFine()">Confirm</button>
+        <button class="modal-btn modal-cancel" onclick="closeModal('fineModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Modal -->
+  <div class="modal" id="priceModal">
+    <div class="modal-content">
+      <div class="modal-title">💶 Select Price</div>
+      <div class="amount-buttons">
+        <button class="amount-btn" onclick="selectAmount(10)">€10</button>
+        <button class="amount-btn" onclick="selectAmount(20)">€20</button>
+        <button class="amount-btn" onclick="selectAmount(30)">€30</button>
+        <button class="amount-btn" onclick="selectAmount(40)">€40</button>
+        <button class="amount-btn" onclick="selectAmount(50)">€50</button>
+        <button class="amount-btn other" onclick="openOtherAmount()">Other</button>
+      </div>
+      <div id="customAmountInput" style="display: none;">
+        <input type="number" class="custom-input" id="otherAmountInput" placeholder="Enter amount (€)">
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn" onclick="confirmPrice()">Confirm</button>
+        <button class="modal-btn modal-cancel" onclick="closeModal('priceModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Date Modal -->
+  <div class="modal" id="dateModal">
+    <div class="modal-content">
+      <div class="modal-title">📅 Select Date</div>
+      <input type="date" class="custom-input" id="dateInput">
+      <div class="modal-buttons">
+        <button class="modal-btn" onclick="confirmDate()">Confirm</button>
+        <button class="modal-btn modal-cancel" onclick="closeModal('dateModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal" id="successModal">
+    <div class="modal-content success-modal">
+      <div class="success-icon">✓</div>
+      <div id="successText" style="font-size: 16px; font-weight: 800; color: var(--accent); text-transform: uppercase;">Done!</div>
+      <button class="success-btn" onclick="closeModal('successModal')">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Firebase initialization
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZCm8Fmp-zNlb2D20gqLCyifky-hGtZvI",
+      authDomain: "newpos-dacb5.firebaseapp.com",
+      databaseURL: "https://newpos-dacb5-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "newpos-dacb5",
+      storageBucket: "newpos-dacb5.appspot.com",
+      messagingSenderId: "667100253940",
+      appId: "1:667100253940:web:cfd8f0b9b51b6e697818a1",
+      measurementId: "G-F5Q2JCNJ10"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let cars = [];
+    let currentCarId = null;
+    let selectedPrice = null;
+    let selectedDate = null;
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+    let charts = {};
+    let editingEntryIndex = null;
+    let lastActiveIconCarId = null;
+    let editingCarPhotoData = null;
+    let activeReportCarId = null;
+
+    // PHOTO EDITOR VARIABLES
+    let photoZoom = 1;
+    let photoOffsetX = 0;
+    let photoOffsetY = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartOffsetX = 0;
+    let dragStartOffsetY = 0;
+
+    const chartColors = ['#42a5f5', '#4caf50', '#ffc107', '#e53935', '#9c27b0', '#00bcd4'];
+
+    window.addEventListener('load', () => {
+      setupUI();
+      loadCars();
+      setTodayDate();
+    });
+
+    function setupUI() {
+      document.getElementById('hamburgerBtn').onclick = () => {
+        document.getElementById('sidebar').classList.add('active');
+        document.getElementById('sidebarOverlay').classList.add('active');
+      };
+
+      document.getElementById('sidebarClose').onclick = () => {
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+      };
+
+      document.getElementById('sidebarOverlay').onclick = () => {
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+      };
+
+      document.getElementById('fileWrapper').onclick = () => {
+        if (!window.photoData) {
+          document.getElementById('newCarPhoto').click();
+        }
+      };
+
+      document.getElementById('newCarPhoto').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            window.photoData = evt.target.result;
+            document.getElementById('photoPreviewImg').src = evt.target.result;
+            document.getElementById('photoPreviewContainer').style.display = 'block';
+            document.getElementById('fileWrapper').classList.add('has-photo');
+            document.getElementById('fileInputLabel').style.display = 'none';
+            showToast('✓ Photo ready');
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      document.getElementById('zoomSlider').oninput = (e) => {
+        photoZoom = parseFloat(e.target.value);
+        document.getElementById('zoomDisplay').textContent = Math.round(photoZoom * 100) + '%';
+        updatePhotoTransform();
+      };
+
+      document.getElementById('editPhotoInput').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            window.editPhotoData = evt.target.result;
+            document.getElementById('editPhotoPreview').src = evt.target.result;
+            photoZoom = 1;
+            photoOffsetX = 0;
+            photoOffsetY = 0;
+            document.getElementById('zoomSlider').value = 1;
+            document.getElementById('zoomDisplay').textContent = '100%';
+            updatePhotoTransform();
+            showToast('✓ Photo loaded');
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      document.getElementById('editCarPhotoInput').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            editingCarPhotoData = evt.target.result;
+            document.getElementById('editCarPhotoImg').src = evt.target.result;
+            showToast('✓ Photo selected');
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      // PHOTO EDITOR DRAG EVENTS
+      const photoImg = document.getElementById('editPhotoPreview');
+      const photoBox = document.getElementById('photoEditorBox');
+
+      photoImg.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragStartOffsetX = photoOffsetX;
+        dragStartOffsetY = photoOffsetY;
+        photoBox.classList.add('dragging');
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+
+        const deltaX = (e.clientX - dragStartX) / photoZoom;
+        const deltaY = (e.clientY - dragStartY) / photoZoom;
+
+        photoOffsetX = dragStartOffsetX + deltaX;
+        photoOffsetY = dragStartOffsetY + deltaY;
+
+        updatePhotoTransform();
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+        photoBox.classList.remove('dragging');
+      });
+
+      // AUTO-SCROLL REPORTS WITH CARS
+      document.getElementById('carsScrollContainer').addEventListener('scroll', () => {
+        updateActiveIcon();
+        syncReportsWithScroll();
+      });
+    }
+
+    function updatePhotoTransform() {
+      const img = document.getElementById('editPhotoPreview');
+      img.style.transform = `scale(${photoZoom}) translate(${photoOffsetX}px, ${photoOffsetY}px)`;
+    }
+
+    function zoomPhoto(delta) {
+      photoZoom = Math.max(0.5, Math.min(3, photoZoom + delta));
+      document.getElementById('zoomSlider').value = photoZoom;
+      document.getElementById('zoomDisplay').textContent = Math.round(photoZoom * 100) + '%';
+      updatePhotoTransform();
+    }
+
+    function movePhoto(direction) {
+      const step = 10;
+      if (direction === 'up') photoOffsetY -= step / photoZoom;
+      else if (direction === 'down') photoOffsetY += step / photoZoom;
+      else if (direction === 'left') photoOffsetX -= step / photoZoom;
+      else if (direction === 'right') photoOffsetX += step / photoZoom;
+      updatePhotoTransform();
+    }
+
+    function triggerPhotoUpload() {
+      document.getElementById('editPhotoInput').click();
+    }
+
+    function finishEditPhoto() {
+      if (!window.editPhotoData) {
+        showToast('❌ No photo selected');
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 400;
+        canvas.height = 140;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = "#0b1220";
+        ctx.fillRect(0, 0, 400, 140);
+
+        ctx.save();
+        ctx.translate(200, 70);
+        ctx.scale(photoZoom, photoZoom);
+        ctx.translate(photoOffsetX, photoOffsetY);
+        ctx.drawImage(img, -img.width/2, -img.height/2);
+        ctx.restore();
+
+        const landscapePhoto = canvas.toDataURL('image/jpeg', 0.92);
+
+        db.ref('cars/' + window.editingCarId).update({ 
+          photo: landscapePhoto
+        }).then(() => {
+          closeEditPhotoModal();
+          showSuccess('✅ Photo saved!');
+        }).catch(() => {
+          showToast('❌ Error saving');
+        });
+      };
+      img.onerror = () => {
+        showToast('❌ Error loading image');
+      };
+      img.src = window.editPhotoData;
+    }
+
+    function closeEditPhotoModal() {
+      document.getElementById('editPhotoModal').classList.remove('active');
+    }
+
+    function loadCars() {
+      db.ref('cars').on('value', (snapshot) => {
+        if (snapshot.exists()) {
+          cars = Object.values(snapshot.val());
+        } else {
+          cars = [];
+        }
+        renderCars();
+        renderCarIcons();
+      });
+    }
+
+    function updateActiveIcon() {
+      const scroll = document.getElementById('carsScrollContainer');
+      const cards = document.querySelectorAll('.car-card');
+      let closestIndex = 0;
+      let closestDistance = Infinity;
+
+      cards.forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left - 50);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = idx;
+        }
+      });
+
+      if (closestIndex < cars.length) {
+        lastActiveIconCarId = cars[closestIndex].id;
+        updateIconButtons();
+      }
+    }
+
+    function updateIconButtons() {
+      document.querySelectorAll('.car-icon-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const activeBtn = document.getElementById('icon-' + lastActiveIconCarId);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+      }
+    }
+
+    function syncReportsWithScroll() {
+      if (activeReportCarId) {
+        const activeCard = cars.find(c => c.id === lastActiveIconCarId);
+        if (activeCard && activeCard.id !== activeReportCarId) {
+          showReports(activeCard.id);
+        }
+      }
+    }
+
+    function renderCarIcons() {
+      const scroll = document.getElementById('carsIconsSection');
+      let html = '';
+
+      cars.forEach((car) => {
+        const isActive = car.id === lastActiveIconCarId;
+        const sizeClass = isActive ? 'active' : '';
+        
+        html += `
+          <button class="car-icon-btn ${sizeClass}" id="icon-${car.id}" onclick="scrollToCar('${car.id}')" title="${car.name}">
+            ${car.photo ? `<img src="${car.photo}" alt="${car.name}">` : '🚗'}
+          </button>
+        `;
+      });
+
+      scroll.innerHTML = html;
+    }
+
+    function scrollToCar(carId) {
+      lastActiveIconCarId = carId;
+      const index = cars.findIndex(c => c.id === carId);
+      
+      const scroll = document.getElementById('carsScrollContainer');
+      const cards = scroll.querySelectorAll('.car-card');
+      if (cards[index]) {
+        cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+      }
+      
+      updateIconButtons();
+            // Auto-show reports for the scrolled car
+      setTimeout(() => {
+        showReports(carId);
+      }, 600);
+    }
+
+    function openEditCarModal(carId) {
+      const car = cars.find(c => c.id === carId);
+      if (!car) return;
+
+      currentCarId = carId;
+      editingCarPhotoData = null;
+
+      document.getElementById('editCarName').value = car.name || '';
+      document.getElementById('editCarNickname').value = car.nickname || '';
+      document.getElementById('editCarYear').value = car.year || '';
+      document.getElementById('editCarPhotoImg').src = car.photo || '';
+      
+      if (!car.photo) {
+        document.getElementById('editCarPhotoImg').style.display = 'none';
+        document.getElementById('editCarPhotoPreview').innerHTML = '<span style="font-size: 60px;">🚗</span>';
+      } else {
+        document.getElementById('editCarPhotoImg').style.display = 'block';
+      }
+
+      document.getElementById('editCarModal').classList.add('active');
+    }
+
+    function triggerEditCarPhotoUpload() {
+      document.getElementById('editCarPhotoInput').click();
+    }
+
+    function saveCarEdit() {
+      const name = document.getElementById('editCarName').value.trim();
+      const nickname = document.getElementById('editCarNickname').value.trim();
+      const year = document.getElementById('editCarYear').value;
+
+      if (!name || !nickname || !year) {
+        showToast('❌ Fill all fields');
+        return;
+      }
+
+      const car = cars.find(c => c.id === currentCarId);
+      const updateData = {
+        name: name,
+        nickname: nickname,
+        year: parseInt(year)
+      };
+
+      if (editingCarPhotoData) {
+        updateData.photo = editingCarPhotoData;
+      }
+
+      db.ref('cars/' + currentCarId).update(updateData).then(() => {
+        closeEditCarModal();
+        showSuccess('✅ Car updated!');
+      });
+    }
+
+    function closeEditCarModal() {
+      document.getElementById('editCarModal').classList.remove('active');
+      editingCarPhotoData = null;
+    }
+
+    function renderCars() {
+      const scroll = document.getElementById('carsScroll');
+      scroll.innerHTML = '';
+
+      cars.forEach(car => {
+        const totalSpent = car.readings ? car.readings.reduce((s, r) => s + (r.price || 0), 0) : 0;
+        const totalLiters = car.readings ? car.readings.reduce((s, r) => s + (r.liters || 0), 0) : 0;
+        const totalFines = car.fines ? car.fines.reduce((s, f) => s + (f.amount || 0), 0) : 0;
+
+        const html = `
+          <div class="car-card">
+            <div class="car-header">
+              <div class="car-info">
+                <h3>${car.name}</h3>
+                <p>${car.year} • ${car.nickname}</p>
+              </div>
+              <div class="car-actions">
+                <button class="car-edit" onclick="openEditCarModal('${car.id}')" title="Edit Car"><i class="fas fa-pen"></i></button>
+                <button class="car-edit-photo" onclick="openEditPhotoModal('${car.id}')" title="Edit Photo"><i class="fas fa-image"></i></button>
+                <button class="car-delete" onclick="deleteCar('${car.id}')" title="Delete Car">×</button>
+              </div>
+            </div>
+
+            <div class="photo-section">
+              ${car.photo ? `<img src="${car.photo}">` : '🚗'}
+            </div>
+
+            <div class="car-stats">
+              <div class="stat">
+                <div class="stat-label">📍 Entries</div>
+                <div class="stat-value">${car.readings ? car.readings.length : 0}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">⛽ Liters</div>
+                <div class="stat-value">${totalLiters.toFixed(1)}L</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">💰 Cost</div>
+                <div class="stat-value">€${totalSpent.toFixed(0)}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">⭐ Fines</div>
+                <div class="stat-value">€${totalFines.toFixed(0)}</div>
+              </div>
+            </div>
+
+            <div class="input-section">
+              <div class="input-section-title">Select Fuel Details</div>
+              <div class="input-boxes">
+                <div class="input-box" id="priceBox-${car.id}" onclick="openPriceModal('${car.id}')">
+                  <div class="input-box-label">Price *</div>
+                  <div class="input-box-value">Select</div>
+                </div>
+                <div class="input-box" id="dateBox-${car.id}" onclick="openDatePicker('${car.id}')">
+                  <div class="input-box-label">Date *</div>
+                  <div class="input-box-value">Select</div>
+                </div>
+              </div>
+              <div class="add-fuel-section">
+                <button class="btn-submit" id="btn-${car.id}" onclick="submitFuel('${car.id}')" disabled>✨ ADD FUEL</button>
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-fine" onclick="openFineModal('${car.id}')">⭐ Fine</button>
+              <button class="btn btn-report" onclick="showReportsForCard('${car.id}')">📊 Reports</button>
+            </div>
+          </div>
+        `;
+
+        scroll.innerHTML += html;
+      });
+
+      updateActiveIcon();
+    }
+
+    function openEditPhotoModal(carId) {
+      const car = cars.find(c => c.id === carId);
+      if (!car) return;
+
+      window.editingCarId = carId;
+      window.editPhotoData = car.photo;
+      
+      photoZoom = 1;
+      photoOffsetX = 0;
+      photoOffsetY = 0;
+      
+      document.getElementById('zoomSlider').value = 1;
+      document.getElementById('zoomDisplay').textContent = '100%';
+      document.getElementById('editPhotoPreview').src = car.photo || '';
+      
+      updatePhotoTransform();
+      document.getElementById('editPhotoModal').classList.add('active');
+    }
+
+    function clearPhoto() {
+      window.photoData = null;
+      document.getElementById('newCarPhoto').value = '';
+      document.getElementById('photoPreviewContainer').style.display = 'none';
+      document.getElementById('fileWrapper').classList.remove('has-photo');
+      document.getElementById('fileInputLabel').style.display = 'block';
+      showToast('Photo cleared');
+    }
+
+    function openPriceModal(carId) {
+      currentCarId = carId;
+      selectedPrice = null;
+      document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('customAmountInput').style.display = 'none';
+      document.getElementById('priceModal').classList.add('active');
+    }
+
+    function selectAmount(amt) {
+      selectedPrice = amt;
+      document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('customAmountInput').style.display = 'none';
+    }
+
+    function openOtherAmount() {
+      selectedPrice = null;
+      document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.amount-btn.other').classList.add('active');
+      document.getElementById('customAmountInput').style.display = 'block';
+      document.getElementById('otherAmountInput').focus();
+    }
+
+    function confirmPrice() {
+      if (!selectedPrice && !document.getElementById('otherAmountInput').value) {
+        showToast('❌ Select amount');
+        return;
+      }
+
+      if (document.getElementById('customAmountInput').style.display !== 'none') {
+        const val = parseFloat(document.getElementById('otherAmountInput').value);
+        if (isNaN(val) || val <= 0) {
+          showToast('❌ Invalid amount');
+          return;
+        }
+        selectedPrice = val;
+      }
+
+      document.getElementById(`priceBox-${currentCarId}`).classList.add('selected');
+      document.getElementById(`priceBox-${currentCarId}`).querySelector('.input-box-value').textContent = `€${selectedPrice.toFixed(0)}`;
+      updateBtn();
+      closeModal('priceModal');
+    }
+
+    function openDatePicker(carId) {
+      currentCarId = carId;
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('dateInput').value = today;
+      document.getElementById('dateModal').classList.add('active');
+    }
+
+    function confirmDate() {
+      const val = document.getElementById('dateInput').value;
+      if (!val) {
+        showToast('❌ Select date');
+        return;
+      }
+
+      selectedDate = val;
+      const d = new Date(val);
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()];
+
+      document.getElementById(`dateBox-${currentCarId}`).classList.add('selected');
+      document.getElementById(`dateBox-${currentCarId}`).querySelector('.input-box-value').textContent = `${day}/${mon}`;
+      updateBtn();
+      closeModal('dateModal');
+    }
+
+    function updateBtn() {
+      if (currentCarId) {
+        document.getElementById(`btn-${currentCarId}`).disabled = !selectedPrice || !selectedDate;
+      }
+    }
+
+    function submitFuel(carId) {
+      if (!selectedPrice || !selectedDate) {
+        showToast('❌ Select price and date');
+        return;
+      }
+
+      const car = cars.find(c => c.id === carId);
+      const liters = (selectedPrice / 1.72).toFixed(2);
+      
+      const reading = {
+        date: selectedDate,
+        price: selectedPrice,
+        liters: parseFloat(liters)
+      };
+
+      if (!car.readings) car.readings = [];
+      car.readings.push(reading);
+
+      db.ref('cars/' + carId).update({ readings: car.readings }).then(() => {
+        showSuccess('✅ Fuel added!');
+        selectedPrice = null;
+        selectedDate = null;
+        document.getElementById(`priceBox-${carId}`).classList.remove('selected');
+        document.getElementById(`dateBox-${carId}`).classList.remove('selected');
+        document.getElementById(`priceBox-${carId}`).querySelector('.input-box-value').textContent = 'Select';
+        document.getElementById(`dateBox-${carId}`).querySelector('.input-box-value').textContent = 'Select';
+      });
+    }
+
+    function openFineModal(carId) {
+      currentCarId = carId;
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('fineDate').value = today;
+      document.getElementById('fineAmount').value = '';
+      document.getElementById('fineModal').classList.add('active');
+    }
+
+    function submitFine() {
+      const date = document.getElementById('fineDate').value;
+      const amt = parseFloat(document.getElementById('fineAmount').value);
+
+      if (!date || isNaN(amt) || amt <= 0) {
+        showToast('❌ Invalid entry');
+        return;
+      }
+
+      const car = cars.find(c => c.id === currentCarId);
+      const fine = {
+        date: date,
+        amount: amt
+      };
+
+      if (!car.fines) car.fines = [];
+      car.fines.push(fine);
+
+      db.ref('cars/' + currentCarId).update({ fines: car.fines }).then(() => {
+        showSuccess('⭐ Fine added!');
+        closeModal('fineModal');
+      });
+    }
+
+    function showReportsForCard(carId) {
+      activeReportCarId = carId;
+      showReports(carId);
+    }
+
+    function showReports(carId) {
+      activeReportCarId = carId;
+      currentCarId = carId;
+      const car = cars.find(c => c.id === carId);
+      if (!car) return;
+
+      const monthReadings = car.readings ? car.readings.filter(r => {
+        const d = new Date(r.date);
+        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+      }) : [];
+
+      const monthFines = car.fines ? car.fines.filter(f => {
+        const d = new Date(f.date);
+        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+      }) : [];
+
+      const totalSpent = monthReadings.reduce((s, r) => s + (r.price || 0), 0);
+      const totalLiters = monthReadings.reduce((s, r) => s + (r.liters || 0), 0);
+      const totalFines = monthFines.reduce((s, f) => s + (f.amount || 0), 0);
+
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      // Create report HTML
+      const reportDiv = document.createElement('div');
+      reportDiv.style.cssText = 'background: #0a0f1a; border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 16px rgba(66, 165, 245, 0.1); border: 1px solid #212a40; animation: slideUp 0.3s ease;';
+      reportDiv.id = 'reportsContainer_' + carId;
+
+      let html = `
+        <div class="report-header">
+          <div class="report-car-photo">
+            ${car.photo ? `<img src="${car.photo}">` : '🚗'}
+          </div>
+          <div class="report-header-info">
+            <div class="report-car-name">${car.name}</div>
+            <div class="report-period">${monthNames[currentMonth]} ${currentYear}</div>
+          </div>
+          <button class="close-report-btn" onclick="closeReports()">×</button>
+        </div>
+
+        <div class="month-selector">
+          <button class="month-btn" onclick="changeMonth(-1)">◀ Prev</button>
+          <div class="month-display">${monthNames[currentMonth]} ${currentYear}</div>
+          <button class="month-btn" onclick="changeMonth(1)">Next ▶</button>
+        </div>
+
+        <div class="stats-box">
+          <div class="stat-report">
+            <div class="stat-report-label">📍 Entries</div>
+            <div class="stat-report-value">${monthReadings.length}</div>
+          </div>
+          <div class="stat-report">
+            <div class="stat-report-label">⛽ Liters</div>
+            <div class="stat-report-value">${totalLiters.toFixed(1)}L</div>
+          </div>
+          <div class="stat-report">
+            <div class="stat-report-label">💰 Cost</div>
+            <div class="stat-report-value">€${totalSpent.toFixed(0)}</div>
+          </div>
+          <div class="stat-report">
+            <div class="stat-report-label">⭐ Fines</div>
+            <div class="stat-report-value">€${totalFines.toFixed(0)}</div>
+          </div>
+        </div>
+
+        <div class="table-box">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>📅 Date</th>
+                <th>💰 Price</th>
+                <th>Type</th>
+                <th>⛽ Liters</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody_${carId}">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">💰 Cost per Car - ${monthNames[currentMonth]} (${currentYear})</div>
+          <div class="chart-wrapper">
+            <canvas id="monthlyCostChart_${carId}"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">📈 Monthly Spending - ${car.name} (${currentYear})</div>
+          <div class="chart-wrapper">
+            <canvas id="yearlyLitersChart_${carId}"></canvas>
+          </div>
+        </div>
+      `;
+
+      reportDiv.innerHTML = html;
+
+      // Remove old reports
+      const oldReports = document.querySelectorAll('[id^="reportsContainer_"]');
+      oldReports.forEach(r => r.remove());
+
+      // Add new report
+      document.getElementById('mainContent').appendChild(reportDiv);
+
+      // Build table
+      const allEntries = [
+        ...monthReadings.map((r, idx) => ({ ...r, type: 'fuel', index: idx })),
+        ...monthFines.map((f, idx) => ({ ...f, type: 'fine', index: idx }))
+      ].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      let tableHtml = '';
+      allEntries.forEach((e, displayIdx) => {
+        const d = new Date(e.date);
+        const day = String(d.getDate()).padStart(2, '0');
+        const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()];
+        const dateStr = `${day}/${mon}`;
+
+        if (e.type === 'fuel') {
+          tableHtml += `<tr>
+            <td>${dateStr}</td>
+            <td>€${e.price.toFixed(0)}</td>
+            <td>⛽ Fuel</td>
+            <td>${e.liters.toFixed(2)}L</td>
+            <td><div class="table-actions"><button class="table-action-btn edit-btn" onclick="openEditEntryModal(${displayIdx}, 'fuel')">✏️</button><button class="table-action-btn delete-btn" onclick="deleteTableEntry(${displayIdx}, 'fuel')">×</button></div></td>
+          </tr>`;
+        } else {
+          tableHtml += `<tr>
+            <td>${dateStr}</td>
+            <td>€${e.amount.toFixed(0)}</td>
+            <td>⭐ Fine</td>
+            <td>-</td>
+            <td><div class="table-actions"><button class="table-action-btn edit-btn" onclick="openEditEntryModal(${displayIdx}, 'fine')">✏️</button><button class="table-action-btn delete-btn" onclick="deleteTableEntry(${displayIdx}, 'fine')">×</button></div></td>
+          </tr>`;
+        }
+      });
+
+      document.getElementById('reportTableBody_' + carId).innerHTML = tableHtml;
+      window.currentReportEntries = allEntries;
+
+      // Scroll to reports
+      setTimeout(() => {
+        reportDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        createMonthlyCostChart(carId);
+        createYearlyMoneyChart(carId, car);
+      }, 100);
+    }
+
+    function openEditEntryModal(displayIdx, type) {
+      const entry = window.currentReportEntries[displayIdx];
+      if (!entry) return;
+
+      window.editingEntryIndex = displayIdx;
+      window.editingEntryType = type;
+
+      document.getElementById('editEntryDate').value = entry.date;
+      document.getElementById('editEntryPrice').value = type === 'fuel' ? entry.price : entry.amount;
+      document.getElementById('editEntryModal').classList.add('active');
+    }
+
+    function saveEditEntry() {
+      const car = cars.find(c => c.id === currentCarId);
+      if (!car) return;
+
+      const newDate = document.getElementById('editEntryDate').value;
+      const newAmount = parseFloat(document.getElementById('editEntryPrice').value);
+
+      if (!newDate || isNaN(newAmount) || newAmount <= 0) {
+        showToast('❌ Invalid entry');
+        return;
+      }
+
+      const entry = window.currentReportEntries[window.editingEntryIndex];
+      
+      if (window.editingEntryType === 'fuel') {
+        const readingIndex = car.readings.findIndex(r => r.date === entry.date && r.price === entry.price);
+        if (readingIndex !== -1) {
+          car.readings[readingIndex].date = newDate;
+          car.readings[readingIndex].price = newAmount;
+          car.readings[readingIndex].liters = (newAmount / 1.72).toFixed(2);
+        }
+      } else {
+        const fineIndex = car.fines.findIndex(f => f.date === entry.date && f.amount === entry.amount);
+        if (fineIndex !== -1) {
+          car.fines[fineIndex].date = newDate;
+          car.fines[fineIndex].amount = newAmount;
+        }
+      }
+
+      db.ref('cars/' + currentCarId).update({
+        readings: car.readings,
+        fines: car.fines
+      }).then(() => {
+        closeEditEntryModal();
+        showSuccess('✅ Entry updated!');
+        setTimeout(() => {
+          showReports(currentCarId);
+        }, 1500);
+      });
+    }
+
+    function closeEditEntryModal() {
+      document.getElementById('editEntryModal').classList.remove('active');
+    }
+
+    function deleteTableEntry(displayIdx, type) {
+      if (!confirm('Delete this entry?')) return;
+
+      const car = cars.find(c => c.id === currentCarId);
+      if (!car) return;
+
+      const entry = window.currentReportEntries[displayIdx];
+
+      if (type === 'fuel') {
+        car.readings = car.readings.filter(r => !(r.date === entry.date && r.price === entry.price));
+      } else {
+        car.fines = car.fines.filter(f => !(f.date === entry.date && f.amount === entry.amount));
+      }
+
+      db.ref('cars/' + currentCarId).update({
+        readings: car.readings,
+        fines: car.fines
+      }).then(() => {
+        showSuccess('✅ Entry deleted!');
+        setTimeout(() => {
+          showReports(currentCarId);
+        }, 1500);
+      });
+    }
+
+    function createMonthlyCostChart(carId) {
+      const labels = cars.map(c => c.name);
+      const data = cars.map(c => {
+        const readings = c.readings || [];
+        const monthReadings = readings.filter(r => {
+          const d = new Date(r.date);
+          return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+        });
+        return monthReadings.reduce((s, r) => s + (r.price || 0), 0);
+      });
+
+      const ctx = document.getElementById('monthlyCostChart_' + carId);
+      if (ctx && charts['monthlyCost_' + carId]) charts['monthlyCost_' + carId].destroy();
+      
+      if (ctx) {
+        charts['monthlyCost_' + carId] = new Chart(ctx.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Cost (€)',
+              data: data,
+              backgroundColor: chartColors,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#bbdefb' }, grid: { color: '#212a40' } },
+              y: { ticks: { color: '#bbdefb' }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function createYearlyMoneyChart(carId, car) {
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const readings = car.readings || [];
+      const data = [];
+
+      months.forEach((_, idx) => {
+        const monthReadings = readings.filter(r => {
+          const d = new Date(r.date);
+          return d.getMonth() === idx && d.getFullYear() === currentYear;
+        });
+        const monthTotal = monthReadings.reduce((s, r) => s + (r.price || 0), 0);
+        data.push(monthTotal);
+      });
+
+      const ctx = document.getElementById('yearlyLitersChart_' + carId);
+      if (ctx && charts['yearlyMoney_' + carId]) charts['yearlyMoney_' + carId].destroy();
+      
+      if (ctx) {
+        charts['yearlyMoney_' + carId] = new Chart(ctx.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: months,
+            datasets: [{
+              label: `${car.name} - ${currentYear}`,
+              data: data,
+              borderColor: '#42a5f5',
+              backgroundColor: 'rgba(66, 165, 245, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 5,
+              pointBackgroundColor: '#42a5f5',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#bbdefb' } } },
+            scales: {
+              y: { ticks: { color: '#bbdefb' }, grid: { color: '#212a40' } },
+              x: { ticks: { color: '#bbdefb' }, grid: { color: '#212a40' } }
+            }
+          }
+        });
+      }
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      showReports(currentCarId);
+    }
+
+    function closeReports() {
+      const reportDiv = document.getElementById('reportsContainer_' + activeReportCarId);
+      if (reportDiv) {
+        reportDiv.remove();
+      }
+      activeReportCarId = null;
+    }
+
+    function addNewCar() {
+      const name = document.getElementById('newCarName').value.trim();
+      const nickname = document.getElementById('newCarNickname').value.trim();
+      const year = document.getElementById('newCarYear').value;
+
+      if (!name || !nickname || !year) {
+        showToast('❌ Fill all fields');
+        return;
+      }
+
+      const newCar = {
+        id: 'car' + Date.now(),
+        name: name,
+        nickname: nickname,
+        year: parseInt(year),
+        photo: window.photoData || null,
+        readings: [],
+        fines: []
+      };
+
+      db.ref('cars/' + newCar.id).set(newCar).then(() => {
+        document.getElementById('newCarName').value = '';
+        document.getElementById('newCarNickname').value = '';
+        document.getElementById('newCarYear').value = '';
+        document.getElementById('newCarPhoto').value = '';
+        clearPhoto();
+        window.photoData = null;
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+        showToast(`✅ ${name} added!`);
+      });
+    }
+
+    function deleteCar(carId) {
+      if (confirm('Delete car?')) {
+        db.ref('cars/' + carId).remove().then(() => {
+          showToast('✅ Deleted');
+        });
+      }
+    }
+
+    function setTodayDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('dateInput').value = today;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+    function showSuccess(msg) {
+      document.getElementById('successText').textContent = msg;
+      document.getElementById('successModal').classList.add('active');
+      setTimeout(() => {
+        document.getElementById('successModal').classList.remove('active');
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
